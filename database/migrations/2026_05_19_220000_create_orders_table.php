@@ -18,7 +18,7 @@ return new class extends Migration
             // columnas para la tabla BDD
             $table->string('name', 45);
             $table->date('entry_date')->nullable();
-            $table->boolean('state')->default(true);
+            $table -> enum('status', [0,1,2,3]) -> default(0);
 
             // columnas que seran podran aceptar regitros null para la tabla de la BDD
             $table->string('description_trouble')->nullable();

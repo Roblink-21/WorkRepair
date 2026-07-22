@@ -16,8 +16,8 @@ class OrderFactory extends Factory
         return [
             'name' => $this->faker->word(),
             'entry_date' => $this->faker->date(),
-            'state' => $this->faker->boolean(),
             'description_trouble' => $this->faker->text($maxNbChars = 100),
+            'status' => $this->faker->randomElement(['0', '1', '2']),
         ];
     }
 }
