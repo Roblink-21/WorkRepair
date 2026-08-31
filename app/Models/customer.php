@@ -10,6 +10,14 @@ class customer extends Model
     /** @use HasFactory<\Database\Factories\CustomerFactory> */
     use HasFactory;
 
+    protected $fillable = [
+        'firstname',
+        'lastname',
+        'phone',
+        'email',
+        'address',
+    ];
+
         // Relación de uno a muchos
         // Un cliente puede tener varios equipos
         public function equipment(){

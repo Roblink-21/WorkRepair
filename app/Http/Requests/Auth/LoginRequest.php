@@ -70,8 +70,8 @@ class LoginRequest extends FormRequest
         ]);
     }
 
-    // Verificar si el rol es 2 (no permitido)
-    if ($user->role_id == "2") {
+    // Verificar si el usuario está desactivado (no permitido)
+     if ($user->state == "0") {
         RateLimiter::hit($this->throttleKey());
         throw ValidationException::withMessages([
             ($this->input('email') ? 'email' : 'company') => __('auth.not_allowed'),

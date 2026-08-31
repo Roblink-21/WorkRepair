@@ -7,6 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
+
+    protected $fillable = [
+        'name',
+        'entry_date',
+        'status',
+        'description_trouble',
+        'equipment_id',
+        'user_id',
+        'follow_up_id',
+    ];
+
     /** @use HasFactory<\Database\Factories\OrderFactory> */
     use HasFactory;
 
@@ -21,7 +32,7 @@ class Order extends Model
     // Un reporte le pertenece a un usuario
     public function equipment()
     {
-        return $this->belongsTo(Equipment::class);
+        return $this->belongsTo(equipment::class);
     }
 
     // Relación de uno a muchos

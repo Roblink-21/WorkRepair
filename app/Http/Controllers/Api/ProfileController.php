@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use Illuminate\Routing\Controller;
 use Illuminate\Http\Request;
 use App\Http\Resources\ProfileResource;
 use App\Models\User;
-use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
@@ -14,13 +13,26 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Middleware\ActiveUser;
+
 
 class ProfileController extends Controller
 {
    private string $ui_avatar_api = "https://ui-avatars.com/api/?name=*+*&size=128";
 
-    public function show($id)
+   public function __construct()
+    {
+        //$this->middleware('can:manage-directors');
+
+        $this->middleware('can:manage-technical');
+
+        $this->middleware(ActiveUser::class);
+        
+        //$this->middleware('verify.user.role:admin')->except('update', 'show', 'destroy');
+    }
+   
+
+    public function show(string $id)
     {
         $user = User::find($id);
 
@@ -220,7 +232,10 @@ class ProfileController extends Controller
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,png,jpeg', 'max:512']
         ]);
+
         // falta implementar respuesta de error.
+
+        $user = $request->user();
 
         $user->updateImage($request['image'], 'avatars');
         
@@ -229,30 +244,4 @@ class ProfileController extends Controller
         ];
     }
 
-
-    //mostrar las ordenes del usuario logueado 
-    public function notice(){
-
-        $user = Auth::user();
-
-        $index = $user->id;
-
-       $orders = Order::where('user_id', $index)
-    ->whereIn('status', [0, 1, 2, 3])
-    ->get()
-    ->groupBy('status')
-    ->toArray();
-
-$orders_created = $orders[0] ?? [];
-$orders_progress = $orders[1] ?? [];
-$orders_finished = $orders[2] ?? [];
-$orders_cancel = $orders[3] ?? [];
-
-return [
-    'created' => empty($orders_created) ? 'No records' : $orders_created,
-    'progress' => empty($orders_progress) ? 'No records' : $orders_progress,
-    'finished' => empty($orders_finished) ? 'No records' : $orders_finished,
-    'cancelled' => empty($orders_cancel) ? 'No records' : $orders_cancel,
-];
-    }
 }

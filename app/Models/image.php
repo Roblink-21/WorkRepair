@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
+
 class image extends Model
 {
     /** @use HasFactory<\Database\Factories\ImageFactory> */
@@ -27,7 +28,7 @@ class image extends Model
         return $this->morphTo();
     }
 
-    public function getUrl(): string
+     public function getUrl(): string
     {
         return Str::startsWith($this->path, 'https://')
             ? $this->path

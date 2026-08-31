@@ -4,15 +4,27 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasImage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
 
 class equipment extends Model
 {
     /** @use HasFactory<\Database\Factories\EquipmentFactory> */
-    use HasFactory;
+    use HasFactory,  HasImage, HasApiTokens;
 
+    protected $fillable = [
+        'name',
+        'codeEquipment',
+        'typeEquipment',
+        'brand',
+        'model',
+        'customer_id',
+    ];
     // Relación polimórfica uno a uno
     // Una  orden pueden tener varias imagenes
-    public function image()
+    public function images()
     {
         return $this->morphMany(Image::class,'imageable');
     }
@@ -27,7 +39,7 @@ class equipment extends Model
     // Relación de uno a muchos
     // Un cliente puede tener varios equipos
     public function customer(){
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(customer::class);
     }
 
 }

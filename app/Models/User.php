@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Traits\HasImage;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasFactory, Notifiable, HasApiTokens, HasImage;
 
     protected $fillable = [
         'role_id',
@@ -82,43 +83,5 @@ class User extends Authenticatable
             $user_image->path = $avatar_url;
             $user_image->save();
         }
-    }
-
-    /**
-     * Almacena/actualiza la imagen del usuario.
-     *
-     * @param  \Illuminate\Http\UploadedFile|string  $file  Archivo subido o path/URL
-     * @param  string $folder Carpeta dentro del disco 'public' donde guardar la imagen
-     * @return string|null La ruta guardada (relativa a public) o null en fallo
-     */
-    public function updateImage($file, string $folder = 'avatars'): ?string
-    {
-        // Manejar si se pasa una URL o path ya existente
-        if (is_string($file) && (str_starts_with($file, 'http') || str_starts_with($file, '/'))) {
-            $path = $file;
-        } else {
-            // Guardar el archivo en el disco public
-            try {
-                $storedPath = $file->store($folder, 'public');
-                // Rutas públicas en Laravel suelen usarse como /storage/{$storedPath}
-                $path = '/storage/' . $storedPath;
-            } catch (\Throwable $e) {
-                return null;
-            }
-        }
-
-        // Actualizar o crear la relación image
-        $image = $this->image;
-
-        if ($image) {
-            $image->path = $path;
-            $image->save();
-        } else {
-            $this->image()->create([
-                'path' => $path,
-            ]);
-        }
-
-        return $path;
     }
 }

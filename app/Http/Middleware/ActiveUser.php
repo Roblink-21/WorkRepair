@@ -4,19 +4,24 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 
 class ActiveUser
 {
-    // Creación de un middleware para verificar que el usuario este activo
+    /**
+     * Verifica que el usuario autenticado esté activo.
+     */
     public function handle(Request $request, Closure $next)
     {
-        $user = $request->route('user');
+        $user = $request->user();
 
-        if (!$user->state)
-        {
+        if (!$user) {
+            return abort(401, 'Unauthenticated.');
+        }
+
+        if (!isset($user->state) || !$user->state) {
             return abort(403, 'This action is unauthorized.');
         }
+
         return $next($request);
     }
 }

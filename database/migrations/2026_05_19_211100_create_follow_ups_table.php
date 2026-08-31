@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('order_id');
             $table->date('start_date')->nullable();
-             $table->date('finish_date')->nullable();
+            $table->date('finish_date')->nullable();
             $table->string('description', 255);
-             $table->tinyInteger('state')->default(1);
+            $table->tinyInteger('state')->default(1);
 
             $table->timestamps();
         });
